@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>상주에 간 탠주</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-DHhpq0Aj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-vxOKd7NU.css">
+</head>
+<body>
+
+<canvas id="game"></canvas>
+<div id="loading">탠주가 센터로 출발하는 중…</div>
+
+<!-- 시작 로고: 흰 배경에 센터 로고가 스르륵 나타났다 사라짐 (누르면 건너뜀) -->
+<div id="splash"><img src="./assets/ts_logo-Cg_aSrIp.png" alt="한국교통안전공단 상주교통안전체험교육센터"></div>
+
+<!-- 타이틀: dd가 만든 그림 4장(배경·탠주·교수님·제목)을 차례로 등장
+     배경 → 탠주가 미끄러지며 "끼이익!" → 교수님 "치직— 감속! 감속!" → 제목 → 게임 시작 버튼 -->
+<section id="title" class="screen on">
+  <div class="t-stage">
+    <img class="t-bg" src="./assets/title_bg-yHEK1erT.webp" alt="">
+    <div class="t-prof">
+      <img src="./assets/title_prof-BisjIhd5.webp" alt="무전기를 든 교수님">
+      <div class="t-radio">치직— <b>감속! 감속!</b></div>
+    </div>
+    <div class="t-tanju">
+      <img src="./assets/title_tanju-ZnMWJk3n.webp" alt="미끄러지며 놀란 탠주">
+      <div class="t-skid">끼이익!</div>
+    </div>
+    <img class="t-logo" src="./assets/title_logo-DjgIqDUX.webp" alt="상주에 간 탠주 — 교통안전체험교육센터">
+    <button class="t-start" id="btnStart"><i>▶</i>게임 시작</button>
+  </div>
+</section>
+<script>
+  // 로고(약 3초) → 타이틀 장면 재생. 화면을 누르면 로고를 건너뜀
+  (function(){ const sp = document.getElementById('splash'), ti = document.getElementById('title'); let done = false;
+    const go = () => { if(done) return; done = true; sp.classList.add('out'); ti.classList.add('play'); setTimeout(() => sp.remove(), 700); };
+    setTimeout(go, 3200); sp.addEventListener('pointerdown', go); })();
+</script>
+
+<!-- 지도: 왼쪽은 지도(화면 높이 가득), 오른쪽은 코스 패널. 지도 위에 상단 바·정비동 버튼이 떠 있음 -->
+<section id="map" class="screen">
+  <div class="map-box" id="mapBox">
+    <div id="mapSvg"></div>
+    <img class="map-tanju" id="mapTanju" src="./assets/tanju_wow-VTmNu0sT.png" alt="">
+    <div class="map-top">
+      <button class="chip" id="mapHome">◀ 처음으로</button>
+      <span class="chip star-total" id="starTotal">★ 0 / 15</span>
+    </div>
+    <button class="garage-card" id="garageCard"><span class="gi">🔧</span><span><b>정비동</b><small id="garageNow">연습차량 탑승 중</small></span></button>
+  </div>
+  <aside class="side">
+    <h2>코스 선택 <small>코스를 누르면 설명이 나와요</small></h2>
+    <div class="course-list" id="courseList"></div>
+  </aside>
+</section>
+
+<!-- 게임 HUD -->
+<section id="hud" class="screen">
+  <button class="hud-back" id="hudBack">◀ 지도</button>
+  <button class="cam-btn" id="camBtn">📷 3인칭</button>
+  <div class="rearlbl" id="rearLbl">● 후방 카메라 <small>주변을 직접 확인하세요</small></div>
+  <button class="skip" id="skipBtn">건너뛰기 ▶▶</button>
+  <div class="dialog" id="dialog">
+    <div class="face prof-face"></div>
+    <div class="box"><div class="who">교수님</div><div class="txt" id="dlgTxt"></div><div class="next">▼ 화면을 터치하세요</div></div>
+  </div>
+  <div class="hud-top">
+    <div class="chip"><small id="hTimeL">기록</small><span id="hTime">0.00</span></div>
+    <div class="chip"><small id="hConeL">콘 통과</small><span id="hCone">0/0</span></div>
+    <div class="chip pen"><small id="hPenL">벌점</small><span id="hPen">+0초</span></div>
+  </div>
+  <div class="guide" id="guide">콘을 왼쪽 → 오른쪽 번갈아 지나가세요</div>
+  <div class="ctrl left">
+    <div class="pad" data-k="left">◀</div>
+    <div class="pad" data-k="right">▶</div>
+  </div>
+  <div class="cluster" id="cluster"></div>
+  <div class="ctrl right">
+    <div class="shifter" id="gearBtn">
+      <div class="gate"><span class="lbl r">R</span><span class="lbl n">N</span><span class="lbl d">D</span><i class="slot"></i></div>
+      <div class="knob"><b>D</b></div>
+      <small>기어</small>
+    </div>
+    <div class="pedalwrap"><div class="pedal brake" data-k="brake"><i class="pad-in"></i></div><small>브레이크</small></div>
+    <div class="pedalwrap"><div class="pedal gas" data-k="gas"><i class="pad-in"></i></div><small>가속</small></div>
+  </div>
+</section>
+
+<div id="tut">
+  <div class="bar t"></div><div class="bar b"></div>
+  <div class="tag"><span class="rec"></span>코스 미리보기</div>
+  <button class="skipv" id="tutSkip">건너뛰기 ▶▶</button>
+  <div class="cap" id="tutCap"><span class="no" id="tutNo">1</span><span class="tx" id="tutTx"></span></div>
+  <div class="prog"><i id="tutProg"></i></div>
+  <div class="steps" id="tutSteps"></div>
+</div>
+<div class="modal" id="lapCard"><div class="card lapcard">
+  <div class="face prof-face"></div>
+  <div class="rbody">
+    <div class="rhead"><h3 id="lcTitle"></h3><span class="badge" id="lcBadge"></span></div>
+    <div class="rstats" id="lcStats"></div>
+    <div class="fbbox"><ul class="fb" id="lcTip"></ul></div>
+    <div class="lcnext" id="lcNext"></div>
+    <div class="btns"><button class="btn primary" id="lcGo">다음 ▶</button></div>
+  </div></div></div>
+<div id="quiz">
+  <div class="qbox"><b>🕶️ 교수님 질문</b><span id="qTxt">네 바퀴 동안 신호등은 <b>어디를 지날 때</b> 켜진 것 같나요?<br>도로 위를 터치해서 위치를 찍어 보세요!</span></div>
+  <div class="qbtns"><span id="qDist"></span><button class="btn primary" id="qOk" disabled>이 위치로 정답 확인</button><button class="btn primary" id="qGo" style="display:none">강평 보기 ▶</button></div>
+</div>
+<div id="debrief">
+  <div class="dbhead"><h3>🕶️ 교수님 강평 · 위험회피</h3><small>도로 위 깃발 = 바퀴별 정지 위치</small></div>
+  <div class="dbchart" id="dbChart"></div>
+  <table class="dbtable" id="dbTable"></table>
+  <div class="dbtalk"><div class="face prof-face"></div><div class="dbbubble"><div id="dbTxt"></div><button class="btn primary" id="dbNext">다음 ▶</button></div></div>
+  <div class="btns"><button class="btn primary" id="dbRetry">다시 하기</button><button class="btn" id="dbMap">지도로</button></div>
+</div>
+<div class="big-msg" id="bigMsg"></div>
+<div id="toasts"></div>
+
+<!-- 정비동: 차량 선택 -->
+<!-- 모드 선택 화면: 게임 시작 뒤 교육생 / 교수 버전 -->
+<section id="modeSel" class="screen">
+  <button class="chip mode-back" id="modeBack">◀ 처음으로</button>
+  <div class="mode-wrap">
+    <h2 class="mode-title">누구로 플레이할까요?</h2>
+    <div class="mode-opts">
+      <button class="mode-opt" id="modeTrainee"><img src="./assets/tanju_drive-BvnVkNj2.png" alt=""><b>교육생 버전</b><small>탠주가 직접 운전하며<br>코스를 체험해요</small></button>
+      <button class="mode-opt prof" id="modeProf"><img src="./assets/tanju_stand-CIEtMR6L.png" alt=""><span class="cap">TS</span><b>교수 버전</b><small>탠주 교수가 시간표대로<br>교육을 진행해요</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- 교수 버전: 3D 사무실, 탠주 1인칭 — 시간표 종이를 들고 "오늘의 시간표는 뭐지…?" -->
+<section id="timetable" class="screen">
+  <div id="officeView"></div>
+  <button class="chip tt-back" id="ttBack">◀ 처음으로</button>
+  <div class="tt-think" id="ttThink">오늘의 시간표는 뭐지…?</div>
+  <div class="tt-act" id="ttAct"></div>
+</section>
+
+<!-- 교수 버전: 이야기 진행 화면 (대사 · 선택지 · 무전) -->
+<div id="story">
+  <div class="st-top"><button class="chip" id="stBack">◀ 시간표</button><span class="chip st-title" id="stTitle">위험회피 체험</span></div>
+  <div class="st-speed" id="stSpeed"><small id="stWho">1번 교육생</small><b id="stKmh">0</b><span>km/h</span></div>
+  <button class="st-radio" id="stRadio"><i>📻</i><b>무전</b><small>감속하세요!</small></button>
+  <div class="st-box" id="stBox">
+    <img class="st-face" id="stFace" src="./assets/tanju_stand-CIEtMR6L.png" alt="">
+    <div class="st-main"><div class="st-name" id="stName">탠주 교수</div><div class="st-txt" id="stTxt"></div><div class="st-btns" id="stBtns"></div></div>
+  </div>
+</div>
+
+<div class="modal" id="garage">
+  <div class="card garage">
+    <div class="gview" id="gView"></div>
+    <div class="ginfo">
+      <h3>🔧 정비동 <small>탈 차를 골라 주세요</small></h3>
+      <div class="glist" id="gList"></div>
+      <div class="btns"><button class="btn primary" id="gPick">이 차로 탈래요</button><button class="btn" id="gClose">닫기</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 코스 안내 모달 -->
+<div class="modal" id="introModal">
+  <div class="card">
+    <img src="./assets/tanju_stand-CIEtMR6L.png" alt="">
+    <div>
+      <h3 id="iTitle"></h3>
+      <p id="iDesc"></p>
+      <p class="tip" id="iTip"></p>
+      <div class="btns">
+        <button class="btn primary" id="iGo">출발!</button>
+        <button class="btn" id="iCancel">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 결과 모달 -->
+<div class="modal" id="resultModal">
+  <div class="card result">
+    <div class="face prof-face"></div>
+    <div class="rbody">
+      <div class="rhead"><h3 id="rTitle">완주!</h3><div class="stars" id="rStars"></div></div>
+      <div class="rstats">
+        <div class="stat main"><small id="rTotalL">최종 기록</small><b id="rTotal"></b></div>
+        <div class="stat"><small id="rRunL">주행 시간</small><b id="rRun"></b></div>
+        <div class="stat"><small id="rPenL">벌점</small><b id="rPen"></b></div>
+        <div class="stat"><small id="rConeL">콘 통과</small><b id="rCone"></b></div>
+      </div>
+      <div class="fbbox">
+        <div class="fbh">🕶️ 교수님 피드백</div>
+        <ul class="fb" id="rTip"></ul>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="rRetry">다시 하기</button>
+        <button class="btn" id="rMap">지도로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="rotate">
+  <img src="./assets/tanju_wow-VTmNu0sT.png" alt="">
+  <div>휴대폰을 <b>가로</b>로 돌려 주세요!</div>
+</div>
+
+</body>
+</html>
