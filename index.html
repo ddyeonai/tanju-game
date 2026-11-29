@@ -6,8 +6,8 @@
 <title>상주에 간 탠주</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-SufIZX6y.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-vxOKd7NU.css">
+  <script type="module" crossorigin src="./assets/index-BTOTIhb0.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CvpOudHj.css">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
 <div id="loading">탠주가 센터로 출발하는 중…</div>
 
 <!-- 시작 로고: 흰 배경에 센터 로고가 스르륵 나타났다 사라짐 (누르면 건너뜀) -->
-<div id="splash"><img src="./assets/ts_logo-Cg_aSrIp.png" alt="한국교통안전공단 상주교통안전체험교육센터"></div>
+<div id="splash"><img src="./assets/ts_logo-Cg_aSrIp.png" alt="한국교통안전공단 상주교통안전체험교육센터"><p class="tap">화면을 눌러 주세요</p></div>
 
 <!-- 타이틀: dd가 만든 그림 4장(배경·탠주·교수님·제목)을 차례로 등장
      배경 → 탠주가 미끄러지며 "끼이익!" → 교수님 "치직— 감속! 감속!" → 제목 → 게임 시작 버튼 -->
@@ -34,12 +34,6 @@
     <button class="t-start" id="btnStart"><i>▶</i>게임 시작</button>
   </div>
 </section>
-<script>
-  // 로고(약 3초) → 타이틀 장면 재생. 화면을 누르면 로고를 건너뜀
-  (function(){ const sp = document.getElementById('splash'), ti = document.getElementById('title'); let done = false;
-    const go = () => { if(done) return; done = true; sp.classList.add('out'); ti.classList.add('play'); setTimeout(() => sp.remove(), 700); };
-    setTimeout(go, 3200); sp.addEventListener('pointerdown', go); })();
-</script>
 
 <!-- 지도: 왼쪽은 지도(화면 높이 가득), 오른쪽은 코스 패널. 지도 위에 상단 바·정비동 버튼이 떠 있음 -->
 <section id="map" class="screen">
@@ -48,6 +42,7 @@
     <img class="map-tanju" id="mapTanju" src="./assets/tanju_wow-VTmNu0sT.png" alt="">
     <div class="map-top">
       <button class="chip" id="mapHome">◀ 버전 선택</button>
+      <button class="chip" id="settingsBtn">⚙ 환경설정</button>
       <span class="chip star-total" id="starTotal">★ 0 / 15</span>
     </div>
     <button class="garage-card" id="garageCard"><span class="gi">🔧</span><span><b>정비동</b><small id="garageNow">연습차량 탑승 중</small></span></button>
@@ -63,6 +58,12 @@
   <button class="hud-back" id="hudBack">◀ 지도</button>
   <button class="cam-btn" id="camBtn">📷 3인칭</button>
   <div class="rearlbl" id="rearLbl">● 후방 카메라 <small>주변을 직접 확인하세요</small></div>
+  <div class="beltui" id="beltUI">
+    <div class="bstep"></div>
+    <div class="bspeed"><b>0</b><span>km/h</span></div>
+    <div class="bpedals"><button type="button" class="bbrake">급브레이크</button><button type="button" class="bgas">가속</button></div>
+    <div class="bbox"><div class="bwho"></div><div class="btxt"></div><div class="bbtns"></div></div>
+  </div>
   <button class="skip" id="skipBtn">건너뛰기 ▶▶</button>
   <div class="dialog" id="dialog">
     <div class="face prof-face"></div>
@@ -73,17 +74,30 @@
     <div class="chip"><small id="hConeL">콘 통과</small><span id="hCone">0/0</span></div>
     <div class="chip pen"><small id="hPenL">벌점</small><span id="hPen">+0초</span></div>
   </div>
+  <button class="free-reset" id="freeReset">↺ 처음 위치로</button>
   <div class="guide" id="guide">콘을 왼쪽 → 오른쪽 번갈아 지나가세요</div>
   <div class="ctrl left">
     <div class="pad" data-k="left">◀</div>
     <div class="pad" data-k="right">▶</div>
+    <div class="wheelpad" id="wheelPad"><div class="wface"><i></i><i></i><i></i><b>TS</b></div></div>
+    <div class="tiltnote">📱 휴대폰을 핸들처럼<br>기울여 조종하세요</div>
   </div>
   <div class="cluster" id="cluster"></div>
+  <div class="blinkers" id="blinkers">
+    <button type="button" class="blk arrow" id="blkL" aria-label="좌측 방향지시등"><svg viewBox="0 0 40 30"><path d="M16 3 2 15l14 12v-7h22V10H16z"/></svg></button>
+    <button type="button" class="blk haz" id="blkH" aria-label="비상등"><svg viewBox="0 0 40 36"><path d="M20 3 38 33H2z"/><path d="M20 13l9 16H11z"/></svg></button>
+    <button type="button" class="blk arrow" id="blkR" aria-label="우측 방향지시등"><svg viewBox="0 0 40 30"><path d="M24 3l14 12-14 12v-7H2V10h22z"/></svg></button>
+  </div>
   <div class="ctrl right">
     <div class="shifter" id="gearBtn">
       <div class="gate"><span class="lbl r">R</span><span class="lbl n">N</span><span class="lbl d">D</span><i class="slot"></i></div>
       <div class="knob"><b>D</b></div>
       <small>기어</small>
+    </div>
+    <div class="dialgear" id="dialBtn" data-gear="D">
+      <span class="dl r" data-g="R">R</span><span class="dl n" data-g="N">N</span><span class="dl d" data-g="D">D</span>
+      <div class="dknob"><i></i><button type="button" class="dp" data-g="P">P</button></div>
+      <small>다이얼 (돌리기)</small>
     </div>
     <div class="pedalwrap"><div class="pedal brake" data-k="brake"><i class="pad-in"></i></div><small>브레이크</small></div>
     <div class="pedalwrap"><div class="pedal gas" data-k="gas"><i class="pad-in"></i></div><small>가속</small></div>
@@ -129,6 +143,7 @@
     <h2 class="mode-title">누구로 플레이할까요?</h2>
     <div class="mode-opts">
       <button class="mode-opt" id="modeTrainee"><img src="./assets/tanju_drive-BvnVkNj2.png" alt=""><b>교육생 버전</b><small>탠주가 직접 운전하며<br>코스를 체험해요</small></button>
+      <button class="mode-opt tour" id="modeTour"><img src="./assets/tanju_wow-VTmNu0sT.png" alt=""><b>센터 구경</b><small>차를 타고 센터 곳곳을<br>자유롭게 둘러보기</small></button>
       <button class="mode-opt prof" id="modeProf"><img src="./assets/tanju_stand-CIEtMR6L.png" alt=""><span class="cap">TS</span><b>교수 버전</b><small>탠주 교수가 시간표대로<br>교육을 진행해요</small></button>
     </div>
   </div>
@@ -150,6 +165,17 @@
   <div class="st-box" id="stBox">
     <img class="st-face" id="stFace" src="./assets/tanju_stand-CIEtMR6L.png" alt="">
     <div class="st-main"><div class="st-name" id="stName">탠주 교수</div><div class="st-txt" id="stTxt"></div><div class="st-btns" id="stBtns"></div></div>
+  </div>
+</div>
+
+<div class="modal" id="settings">
+  <div class="card settings">
+    <h3>⚙ 환경설정</h3>
+    <div class="setrow"><span>소리</span><div class="seg"><button data-set="sound" data-val="true">켜기</button><button data-set="sound" data-val="false">끄기</button></div></div>
+    <div class="setrow"><span>글자 크기</span><div class="seg"><button data-set="text" data-val="small">작게</button><button data-set="text" data-val="normal">보통</button><button data-set="text" data-val="large">크게</button></div></div>
+    <div class="setrow"><span>조작 방식</span><div class="seg"><button data-set="control" data-val="buttons">◀▶ 방향키</button><button data-set="control" data-val="wheel">🎡 핸들</button><button data-set="control" data-val="tilt">📱 기울이기</button></div></div>
+    <p class="sethint">기어 방식은 차량마다 달라요. 정비동에서 확인하세요.</p>
+    <div class="btns"><button class="btn primary" id="setClose">확인</button></div>
   </div>
 </div>
 
