@@ -6,8 +6,8 @@
 <title>상주에 간 탠주</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-BTOTIhb0.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CvpOudHj.css">
+  <script type="module" crossorigin src="./assets/index-CV5wqmKu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-NCCYTswt.css">
 </head>
 <body>
 
@@ -61,7 +61,7 @@
   <div class="beltui" id="beltUI">
     <div class="bstep"></div>
     <div class="bspeed"><b>0</b><span>km/h</span></div>
-    <div class="bpedals"><button type="button" class="bbrake">급브레이크</button><button type="button" class="bgas">가속</button></div>
+    <div class="bpedals"><div class="pedalwrap"><div class="pedal brake bbrake"><i class="pad-in"></i></div><small>브레이크</small></div><div class="pedalwrap"><div class="pedal gas bgas"><i class="pad-in"></i></div><small>악셀</small></div></div>
     <div class="bbox"><div class="bwho"></div><div class="btxt"></div><div class="bbtns"></div></div>
   </div>
   <button class="skip" id="skipBtn">건너뛰기 ▶▶</button>
@@ -76,6 +76,7 @@
   </div>
   <button class="free-reset" id="freeReset">↺ 처음 위치로</button>
   <div class="guide" id="guide">콘을 왼쪽 → 오른쪽 번갈아 지나가세요</div>
+  <div class="nav-arrow" id="navArrow"><i>➤</i><small></small></div>
   <div class="ctrl left">
     <div class="pad" data-k="left">◀</div>
     <div class="pad" data-k="right">▶</div>
@@ -99,6 +100,7 @@
       <div class="dknob"><i></i><button type="button" class="dp" data-g="P">P</button></div>
       <small>다이얼 (돌리기)</small>
     </div>
+    <div class="pedalwrap hbwrap"><div class="hbrake" data-k="hand"><i class="grip"></i><b>P</b></div><small>사이드 브레이크</small></div>
     <div class="pedalwrap"><div class="pedal brake" data-k="brake"><i class="pad-in"></i></div><small>브레이크</small></div>
     <div class="pedalwrap"><div class="pedal gas" data-k="gas"><i class="pad-in"></i></div><small>가속</small></div>
   </div>
@@ -112,6 +114,7 @@
   <div class="prog"><i id="tutProg"></i></div>
   <div class="steps" id="tutSteps"></div>
 </div>
+<div class="sbask" id="sbAsk"><p></p><div class="opts"></div></div>
 <div class="modal" id="lapCard"><div class="card lapcard">
   <div class="face prof-face"></div>
   <div class="rbody">
@@ -145,6 +148,18 @@
       <button class="mode-opt" id="modeTrainee"><img src="./assets/tanju_drive-BvnVkNj2.png" alt=""><b>교육생 버전</b><small>탠주가 직접 운전하며<br>코스를 체험해요</small></button>
       <button class="mode-opt tour" id="modeTour"><img src="./assets/tanju_wow-VTmNu0sT.png" alt=""><b>센터 구경</b><small>차를 타고 센터 곳곳을<br>자유롭게 둘러보기</small></button>
       <button class="mode-opt prof" id="modeProf"><img src="./assets/tanju_stand-CIEtMR6L.png" alt=""><span class="cap">TS</span><b>교수 버전</b><small>탠주 교수가 시간표대로<br>교육을 진행해요</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- 교육생 버전: 스케줄대로(스토리 모드) / 자유롭게(지도) -->
+<section id="trainSel" class="screen">
+  <button class="chip mode-back" id="trainBack">◀ 버전 선택</button>
+  <div class="mode-wrap">
+    <h2 class="mode-title">어떻게 체험할까요?</h2>
+    <div class="mode-opts">
+      <button class="mode-opt" id="trainStory"><img src="./assets/tanju_drive-BvnVkNj2.png" alt=""><b>스케줄대로 체험하기</b><small>자차로 센터에 도착해서<br>이틀 일정대로 교육받기</small></button>
+      <button class="mode-opt tour" id="trainFree"><img src="./assets/tanju_wow-VTmNu0sT.png" alt=""><b>자유롭게 체험하기</b><small>지도에서 원하는 코스를<br>골라서 체험하기</small></button>
     </div>
   </div>
 </section>
