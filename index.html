@@ -6,8 +6,8 @@
 <title>상주에 간 탠주</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-CV5wqmKu.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-NCCYTswt.css">
+  <script type="module" crossorigin src="./assets/index-BeAV0oEu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-dasCsqzp.css">
 </head>
 <body>
 
@@ -56,6 +56,8 @@
 <!-- 게임 HUD -->
 <section id="hud" class="screen">
   <button class="hud-back" id="hudBack">◀ 지도</button>
+  <div class="joy" id="joy"><i></i></div>
+  <button type="button" class="run-btn" id="runBtn">🏃<small>달리기</small></button>
   <button class="cam-btn" id="camBtn">📷 3인칭</button>
   <div class="rearlbl" id="rearLbl">● 후방 카메라 <small>주변을 직접 확인하세요</small></div>
   <div class="beltui" id="beltUI">
@@ -115,6 +117,11 @@
   <div class="steps" id="tutSteps"></div>
 </div>
 <div class="sbask" id="sbAsk"><p></p><div class="opts"></div></div>
+<button type="button" class="pause-btn" id="pauseBtn" aria-label="일시정지">❚❚</button>
+<div class="pause-menu" id="pauseMenu"><div class="pcard"><h3>일시정지</h3>
+  <button type="button" class="btn primary" id="pResume">▶ 계속하기</button>
+  <button type="button" class="btn" id="pHome">메인화면으로</button>
+  <button type="button" class="btn" id="pSettings">⚙ 환경설정</button></div></div>
 <div class="modal" id="lapCard"><div class="card lapcard">
   <div class="face prof-face"></div>
   <div class="rbody">
